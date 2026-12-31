@@ -51,6 +51,7 @@ public sealed class MainWindow : SiaShellWindow
         vm.CaptureUiHandler = (theme, outPng) => _capture.CaptureAsync(theme, outPng);
         vm.CaptureSettingsHandler = CaptureSettingsAsync;
         vm.ShowSettingsHandler = ShowSettings;
+        vm.SelectUiLanguageHandler = code => Runtime.SetLanguage(code);
         vm.CloseSettingsHandler = () => CurrentSettingsWindow?.Close();
         vm.SettingsOpenHandler = () => CurrentSettingsWindow is { IsVisible: true };
         vm.SerialLines.CollectionChanged += OnSerialLinesChanged;
@@ -147,6 +148,12 @@ public sealed class MainWindow : SiaShellWindow
     {
         var vm = _vm!;
         var root = new StackPanel { Margin = new Thickness(18, 14, 18, 18), Spacing = 12 };
+        // Результат обновления (SiaSetup открыт или не найден) всегда виден в теле окна.
+        var updateNotice = MakeBound(nameof(MainViewModel.UpdateStatusText), "small");
+        updateNotice.Name = "UpdateStatusNotice";
+        updateNotice.FontWeight = FontWeight.SemiBold;
+        updateNotice.TextWrapping = TextWrapping.Wrap;
+        root.Children.Add(updateNotice);
 
         // ---- Board, port and firmware -------------------------------------
         var top = new StackPanel { Spacing = 8 };

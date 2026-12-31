@@ -1,0 +1,11 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-Flasher (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-XML-PROJECT -->
+<Project>
+  <PropertyGroup>
+    <!-- Промежуточные файлы .NET не живут в папке программы: только в SiaSync-Build. -->
+    <FlasherBuildRoot>C:\SiaGlobe-NoArhive\SiaSync-Build\Projects\SiaPLC-Flasher\</FlasherBuildRoot>
+    <BaseIntermediateOutputPath>$(FlasherBuildRoot)obj\</BaseIntermediateOutputPath>
+    <MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>
+    <RestoreOutputPath>$(BaseIntermediateOutputPath)</RestoreOutputPath>
+    <BaseOutputPath>$(FlasherBuildRoot)bin\</BaseOutputPath>
+  </PropertyGroup>
+</Project>

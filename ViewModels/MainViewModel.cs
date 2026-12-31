@@ -62,6 +62,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private int _currentStageIndex;
     private bool _isMonitorOpen;
     private string _serialStatusText = Localization.T("ui.monitor_not_connected");
+    private string? _serialStatusKey = "ui.monitor_not_connected";
+    private object[] _serialStatusArgs = Array.Empty<object>();
     private bool _autoScroll;
 
     private string _boardIp = "";
@@ -74,6 +76,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private string _knownWifiSsid = "";
     private string _wifiPassword = "";
     private string _wifiStatusRaw = Localization.T("ui.wifi_intro");
+    private string? _wifiStatusKey = "ui.wifi_intro";
+    private object[] _wifiStatusArgs = Array.Empty<object>();
     private bool _isWifiBusy;
 
     private bool _isPipeActive;
@@ -237,6 +241,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public Action? ShowSettingsHandler { get; set; }
     public Action? CloseSettingsHandler { get; set; }
     public Func<bool>? SettingsOpenHandler { get; set; }
+    public Action<string>? SelectUiLanguageHandler { get; set; }
 
     public event Action? SerialScrollRequested;
     public event Action? UiScaleChanged;
@@ -498,8 +503,18 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(StateText));
         OnPropertyChanged(nameof(MonitorPortLabel));
         OnPropertyChanged(nameof(MonitorToggleText));
+        if (_serialStatusKey is not null)
+        {
+            _serialStatusText = Localization.F(_serialStatusKey, _serialStatusArgs);
+        }
+        OnPropertyChanged(nameof(SerialStatusText));
         OnPropertyChanged(nameof(AutoScrollLabel));
         OnPropertyChanged(nameof(WifiSummaryText));
+        if (_wifiStatusKey is not null)
+        {
+            _wifiStatusRaw = Localization.F(_wifiStatusKey, _wifiStatusArgs);
+        }
+        OnPropertyChanged(nameof(WifiStatusText));
         OnPropertyChanged(nameof(PipeStatusText));
         OnPropertyChanged(nameof(PipeCommandCountText));
         OnPropertyChanged(nameof(UpdateStatusText));
@@ -785,7 +800,25 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public string SerialStatusText
     {
         get => _serialStatusText;
-        private set => SetProperty(ref _serialStatusText, value);
+        private set
+        {
+            _serialStatusKey = null;
+            _serialStatusArgs = Array.Empty<object>();
+            SetProperty(ref _serialStatusText, value);
+        }
+    }
+
+    /// <summary>Локализованный статус Serial: ключ и аргументы переживают смену языка.</summary>
+    private void SetSerialStatusKey(string key, params object[] args)
+    {
+        _serialStatusKey = key;
+        _serialStatusArgs = args ?? Array.Empty<object>();
+        var next = Localization.F(key, _serialStatusArgs);
+        if (!string.Equals(_serialStatusText, next, StringComparison.Ordinal))
+        {
+            _serialStatusText = next;
+            OnPropertyChanged(nameof(SerialStatusText));
+        }
     }
 
     public bool AutoScroll
@@ -1031,6 +1064,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         get => MaskSensitiveText(_wifiStatusRaw);
         private set
         {
+            _wifiStatusKey = null;
+            _wifiStatusArgs = Array.Empty<object>();
             var next = value ?? "";
             if (string.Equals(_wifiStatusRaw, next, StringComparison.Ordinal))
             {
@@ -1041,6 +1076,21 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             _wifiStatusRaw = next;
             OnPropertyChanged(nameof(WifiStatusText));
         }
+    }
+
+    /// <summary>Локализованный статус Wi-Fi: ключ и аргументы переживают смену языка.</summary>
+    private void SetWifiStatusKey(string key, params object[] args)
+    {
+        _wifiStatusKey = key;
+        _wifiStatusArgs = args ?? Array.Empty<object>();
+        var next = Localization.F(key, _wifiStatusArgs);
+        if (string.Equals(_wifiStatusRaw, next, StringComparison.Ordinal))
+        {
+            OnPropertyChanged(nameof(WifiStatusText));
+            return;
+        }
+        _wifiStatusRaw = next;
+        OnPropertyChanged(nameof(WifiStatusText));
     }
 
     public bool IsWifiBusy
@@ -1332,13 +1382,13 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             _monitorDesired = true;
             IsMonitorOpen = true;
             SetState(FlasherRunState.Monitor);
-            SerialStatusText = Localization.F("status.monitor_open_fmt", port, baud);
+            SetSerialStatusKey("status.monitor_open_fmt", port, baud);
             AddAppLog(Localization.F("log.monitor_open_fmt", port, baud), LogKind.Info);
         }
         else
         {
             IsMonitorOpen = false;
-            SerialStatusText = Localization.F("status.monitor_open_failed_fmt", port);
+            SetSerialStatusKey("status.monitor_open_failed_fmt", port);
             SetState(FlasherRunState.Idle);
             AddAppLog(Localization.F("log.monitor_open_failed_fmt", port), LogKind.Warning);
         }
@@ -1380,7 +1430,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             {
                 IsMonitorOpen = true;
                 SetState(FlasherRunState.Monitor);
-                SerialStatusText = Localization.F("status.monitor_open_fmt", port, baud);
+                SetSerialStatusKey("status.monitor_open_fmt", port, baud);
                 AddAppLog(Localization.F("log.monitor_listening_fmt", port, baud), LogKind.Info);
                 // Pulse reset with the monitor open to capture the full boot log and board IP.
                 await Task.Run(() => _monitor.PulseReset());
@@ -1392,7 +1442,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
         IsMonitorOpen = false;
         SetState(FlasherRunState.Idle);
-        SerialStatusText = Localization.T("status.monitor_not_opened_after_reboot");
+        SetSerialStatusKey("status.monitor_not_opened_after_reboot");
         AddAppLog(Localization.T("log.monitor_not_opened_after_reboot"), LogKind.Warning);
     }
 
@@ -1408,7 +1458,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             _monitorDesired = false;
             CloseMonitorInternal();
             SetState(FlasherRunState.Idle);
-            SerialStatusText = Localization.T("status.monitor_stopped");
+            SetSerialStatusKey("status.monitor_stopped");
         }
         else
         {
@@ -1849,7 +1899,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         var ssid = WifiSsid.Trim();
         if (ssid.Length == 0)
         {
-            WifiStatusText = Localization.T("wifi.ssid_required");
+            SetWifiStatusKey("wifi.ssid_required");
             AddAppLog(Localization.T("log.wifi_profile_not_saved_empty_ssid"), LogKind.Warning);
             return;
         }
@@ -1860,7 +1910,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            WifiStatusText = Localization.F("status.error_fmt", ex.Message);
+            SetWifiStatusKey("status.error_fmt", ex.Message);
             AddAppLog(Localization.F("log.wifi_private_save_failed_fmt", ex.Message), LogKind.Error);
             return;
         }
@@ -1872,7 +1922,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         SelectedWifiProfile = existing;
         _loadingWifiProfile = false;
         WifiProfileName = existing.Name;
-        WifiStatusText = Localization.F("status.wifi_profile_saved_fmt", ssid);
+        SetWifiStatusKey("status.wifi_profile_saved_fmt", ssid);
         AddAppLog(Localization.F("log.wifi_profile_saved_fmt", ssid), LogKind.Success);
         DeleteWifiProfileCommand.RaiseCanExecuteChanged();
     }
@@ -1894,7 +1944,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            WifiStatusText = Localization.F("status.error_fmt", ex.Message);
+            SetWifiStatusKey("status.error_fmt", ex.Message);
             AddAppLog(Localization.F("log.wifi_private_save_failed_fmt", ex.Message), LogKind.Error);
             return;
         }
@@ -1906,7 +1956,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         WifiProfileName = "";
         WifiSsid = "";
         WifiPassword = "";
-        WifiStatusText = Localization.F("status.wifi_profile_deleted_fmt", name);
+        SetWifiStatusKey("status.wifi_profile_deleted_fmt", name);
         DeleteWifiProfileCommand.RaiseCanExecuteChanged();
     }
 
@@ -1981,7 +2031,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             {
                 await Task.Run(() => _monitor.PulseReset());
                 AddAppLog(Localization.T("log.board_rebooted_reading"), LogKind.Info);
-                SerialStatusText = Localization.F("status.board_restarted_fmt", portName);
+                SetSerialStatusKey("status.board_restarted_fmt", portName);
                 _lastOpOk = true;
                 _lastOpMessage = Localization.F("status.board_restarted_fmt", portName);
             }
@@ -2088,7 +2138,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         // После стирания flash плата пустая: монитор не открываем сами,
         // COM-порт остаётся свободным до явного действия пользователя.
         SetState(FlasherRunState.Idle);
-        SerialStatusText = Localization.T("status.monitor_stopped");
+        SetSerialStatusKey("status.monitor_stopped");
     }
 
     private async Task RunFlashAsync()
@@ -2285,7 +2335,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             _opGate.Release();
             _lastOpOk = false;
             _lastOpMessage = Localization.T("msg.com_port_not_selected");
-            WifiStatusText = Localization.T("status.choose_com_port");
+            SetWifiStatusKey("status.choose_com_port");
             AddAppLog(Localization.T("log.wifi_not_started_no_port"), LogKind.Error);
             return;
         }
@@ -2295,7 +2345,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             _opGate.Release();
             _lastOpOk = false;
             _lastOpMessage = Localization.T("wifi.ssid_required");
-            WifiStatusText = Localization.T("wifi.ssid_required");
+            SetWifiStatusKey("wifi.ssid_required");
             AddAppLog(Localization.T("log.wifi_not_started_empty_ssid"), LogKind.Warning);
             return;
         }
@@ -2312,7 +2362,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         ProgressPercent = 0;
         ProgressTitle = Localization.T("progress.wifi_writing_title");
         ProgressDetail = Localization.F("status.wifi_preparing_fmt", _config.Config.Wifi.Namespace);
-        WifiStatusText = Localization.T("status.wifi_writing");
+        SetWifiStatusKey("status.wifi_writing");
         AddAppLog(Localization.F("log.wifi_start_fmt", board.NvsOffset, _config.Config.Wifi.Namespace, ssid, portInfo.PortName), LogKind.System);
 
         string? tempFile = null;
@@ -2353,14 +2403,14 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 ProgressPercent = 100;
                 ProgressTitle = Localization.T("progress.wifi_written_title");
                 ProgressDetail = Localization.T("progress.wifi_written_detail");
-                WifiStatusText = Localization.T("status.wifi_written");
+                SetWifiStatusKey("status.wifi_written");
                 AddAppLog(Localization.T("log.wifi_written"), LogKind.Success);
                 _lastOpOk = true;
                 _lastOpMessage = Localization.F("msg.wifi_written_fmt", ssid);
             }
             else
             {
-                WifiStatusText = Localization.F("status.wifi_write_error_fmt", result.Message);
+                SetWifiStatusKey("status.wifi_write_error_fmt", result.Message);
                 AddAppLog(Localization.F("log.wifi_failed_fmt", result.Message), LogKind.Error);
                 MarkFailedStage(result.Message);
                 _lastOpOk = false;
@@ -2370,7 +2420,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             message = ex.Message;
-            WifiStatusText = Localization.F("status.error_fmt", ex.Message);
+            SetWifiStatusKey("status.error_fmt", ex.Message);
             AddAppLog(Localization.F("log.wifi_failed_fmt", ex.Message), LogKind.Error);
             MarkFailedStage(ex.Message);
             _lastOpOk = false;
@@ -2453,7 +2503,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         ProgressDetail = _plan?.Summary ?? Localization.T("ui.monitor_listening_choose");
         ProgressPercent = 100;
         CompleteStages();
-        SerialStatusText = Localization.F("status.demo_open_fmt", SelectedPort?.PortName ?? Localization.T("port.com_default"), _selectedMonitorBaud);
+        SetSerialStatusKey("status.demo_open_fmt", SelectedPort?.PortName ?? Localization.T("port.com_default"), _selectedMonitorBaud);
         if (SerialLines.Count == 0)
         {
             AddSerialLine(Localization.T("demo.serial_ready"), LogKind.System);
@@ -2568,12 +2618,35 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 var language = TryString(request, "language") ?? TryString(request, "lang") ?? TryString(request, "value");
                 return await OnUiAsync(() =>
                 {
-                    if (string.IsNullOrWhiteSpace(language) || !SetLanguage(language, persist: true))
+                    if (string.IsNullOrWhiteSpace(language))
                     {
                         return new JsonObject
                         {
                             ["ok"] = false,
                             ["error"] = Localization.F("msg.unknown_language_fmt", language ?? ""),
+                            ["language"] = Localization.Language,
+                        };
+                    }
+                    if (SelectUiLanguageHandler is not null)
+                    {
+                        // Штатный Kit меняет язык в шапке, ui.json и перестраивает тело окна.
+                        SelectUiLanguageHandler(language);
+                    }
+                    else if (!SetLanguage(language, persist: true))
+                    {
+                        return new JsonObject
+                        {
+                            ["ok"] = false,
+                            ["error"] = Localization.F("msg.unknown_language_fmt", language),
+                            ["language"] = Localization.Language,
+                        };
+                    }
+                    if (!string.Equals(Localization.Language, language, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return new JsonObject
+                        {
+                            ["ok"] = false,
+                            ["error"] = Localization.F("msg.unknown_language_fmt", language),
                             ["language"] = Localization.Language,
                         };
                     }

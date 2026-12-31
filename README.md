@@ -1,4 +1,4 @@
-<!-- SiaGlobe · Документ ИИ · MANIFEST-DOC-AI · описывает: SiaPLC-Flasher v0.1.36 · дата: 2026-12-16 · проверено: да -->
+<!-- SiaGlobe · Документ ИИ · MANIFEST-DOC-AI · описывает: SiaPLC-Flasher v0.1.45 · дата: 2026-12-31 · проверено: да -->
 
 # SiaPLC-Flasher
 
@@ -20,17 +20,18 @@ talks to other ecosystem tools through the local named pipe `\\.\pipe\sia.flashe
 progress and readable light text. Made for long engineering sessions and matches the QUBIT-11 palette
 of SiaPLC-FBD-Mini.
 
-![SiaPLC-Flasher in the LUMA-1 theme](https://raw.githubusercontent.com/SiaGlobe-dev/SiaPLC-Flasher/v0.1.36/showcase/screen-luma-1.png)
+![SiaPLC-Flasher in the LUMA-1 theme](https://raw.githubusercontent.com/SiaGlobe-dev/SiaPLC-Flasher/v0.1.45/showcase/screen-luma-1.png)
 
-![SiaPLC-Flasher in the VECTRA-9 theme](https://raw.githubusercontent.com/SiaGlobe-dev/SiaPLC-Flasher/v0.1.36/showcase/screen-vectra-9.png)
+![SiaPLC-Flasher in the VECTRA-9 theme](https://raw.githubusercontent.com/SiaGlobe-dev/SiaPLC-Flasher/v0.1.45/showcase/screen-vectra-9.png)
 
-![SiaPLC-Flasher in the KIBER-7 theme](https://raw.githubusercontent.com/SiaGlobe-dev/SiaPLC-Flasher/v0.1.36/showcase/screen-kiber-7.png)
+![SiaPLC-Flasher in the KIBER-7 theme](https://raw.githubusercontent.com/SiaGlobe-dev/SiaPLC-Flasher/v0.1.45/showcase/screen-kiber-7.png)
 
-![SiaPLC-Flasher in the QUBIT-11 theme](https://raw.githubusercontent.com/SiaGlobe-dev/SiaPLC-Flasher/main/showcase/screen-qubit-11.png)
+![SiaPLC-Flasher in the QUBIT-11 theme](https://raw.githubusercontent.com/SiaGlobe-dev/SiaPLC-Flasher/v0.1.45/showcase/screen-qubit-11.png)
 
 Switch themes right in the window header: **LUMA-1** / **VECTRA-9** / **KIBER-7** / **QUBIT-11**. The choice is saved in
 the Kit `ui.json` state. The same header has a compact **RU / EN / ZH** language selector and an update icon
-that opens **SiaSetup-SiaPLC.exe** from the parent installation folder. No update is started automatically.
+that opens **SiaSetup-SiaPLC.exe** from the parent installation folder. The result is shown in a visible notice
+at the top of the window; the missing-installer message is never silent. No update is started automatically.
 
 ## Features
 
@@ -67,10 +68,9 @@ that opens **SiaSetup-SiaPLC.exe** from the parent installation folder. No updat
   reboots the board and watches for the new IP. Compatible with SiaPLC-FBD-Mini firmware. Wi-Fi credentials live
   next to the executable in `_private/Network.private.json` (the private folder is excluded from git and release
   archives), matching the SiaPLC-FBD-Mini private-network convention.
-- **Own single-screen non-modal settings window** — opens as an independent window, no tabs, fully themed by the
-  active JSON palette: General (language, paths, channel, Wi-Fi private file, update status), Display (font size
-  and UI scale with immediate apply), Shortcut & Tray (`start_in_tray`, `open_maximized`), About (version from
-  executable metadata and clickable author links).
+- **Standard non-modal Kit settings** — the gear opens `SiaSettingsWindow` with Display (font size and interface
+  scale applied immediately), Shortcut & Tray (`start_in_tray`, `open_maximized`), and About (version from the
+  executable metadata, purpose of SiaPLC-Flasher and clickable author links). No local settings window remains.
 - **Adaptive window and scrollable form** — the window fits the monitor work area at 125–150 % Windows scaling
   (base 1400×980 capped at 94 %, minimum 1100×700, scaled down to 1100×601 on a 1920×1140 work area at 125 %);
   the Serial monitor and the event log sit side by side (left Serial, right What's happening) inside the
@@ -79,7 +79,8 @@ that opens **SiaSetup-SiaPLC.exe** from the parent installation folder. No updat
   `SiaGlobe.UI.Kit`; `lang/ru.json`, `lang/en.json`, `lang/zh.json` hold all interface strings. Switching the language
   updates the header, captions, logs and status lines immediately.
 - **SiaSetup update path** — the update icon in the header opens `SiaSetup-SiaPLC.exe` from the parent folder of the
-  installed program; nothing is downloaded or installed automatically.
+  installed program; the result (opened, missing or launch error) is shown in the visible status notice at the top
+  of the window. Nothing is downloaded or installed automatically.
 - **Named pipe `\\.\pipe\sia.flasher`** — JSON line protocol: `ping`, `state` / `info`, `show` / `window`,
   `load_and_flash`, `set_wifi`, `format_board`, `restart_board`, `pack_zip`, `capture_ui`, `capture_settings`, `open_settings`, `close_settings`,
   `set_theme`, `set_hide_ip`, `set_language`, `set_display`.
@@ -164,8 +165,9 @@ Serial-монитор с подсветкой сообщений SiaPLC и ав�
 в NVS-раздел `fbd-wifi` без пересборки прошивки. Четыре фирменные темы `SiaGlobe.UI.Kit` переключаются в шапке:
 **LUMA-1**, **VECTRA-9**, **KIBER-7** и **QUBIT-11**. Рядом в шапке — компактный
 переключатель языков **RU / EN / ZH** и иконка проверки обновлений, открывающая `SiaSetup-SiaPLC.exe`. Шестерёнка открывает
-штатное немодальное окно настроек Kit: общие параметры, отображение (размер шрифта и масштаб с мгновенным
-применением), ярлык и трей, сведения о программе с версией из exe и кликабельными ссылками. Все подписи
+штатное немодальное окно настроек Kit: отображение (размер шрифта и масштаб с мгновенным применением),
+ярлык и трей, сведения о программе с назначением SiaPLC-Flasher, версией из exe и кликабельными ссылками.
+Результат проверки обновлений показывается в видимой строке вверху окна, включая отсутствие установщика. Все подписи
 интерфейса вынесены в JSON-словари `lang/`; знак программы (квадрат с молнией) в шапке и
 трее берёт цвета из активной темы. Окно подстраивается под рабочую область экрана при масштабе 125–150 %;
 Serial-монитор слева и блок «Что происходит» справа — текстовые поля AvaloniaEdit с выделением, копированием,

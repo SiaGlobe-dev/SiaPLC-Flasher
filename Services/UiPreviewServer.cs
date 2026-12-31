@@ -183,6 +183,9 @@ public sealed class UiPreviewServer : IDisposable
                     case "normal":
                         _vm.PreviewShowNormal();
                         break;
+                    case "updates_check":
+                        _vm.CheckUpdatesCommand.Execute(null);
+                        break;
                     case "theme":
                         if (!string.IsNullOrWhiteSpace(theme))
                         {
