@@ -1,11 +1,14 @@
 /* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Globalization;
 using System.Text.Json.Nodes;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
+using Avalonia.Data.Converters;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -15,6 +18,8 @@ using SiaFlasher.Models;
 using SiaFlasher.Services;
 using SiaFlasher.ViewModels;
 using SiaGlobe.UI.Kit;
+using SiaGlobe.UI.Kit.Contracts;
+using SiaGlobe.UI.Kit.Controls;
 using SiaGlobe.UI.Kit.Windows;
 
 namespace SiaFlasher.Views;
@@ -33,6 +38,45 @@ public sealed class MainWindow : SiaShellWindow
     private DispatcherTimer? _logRefreshTimer;
     private bool _serialLogDirty;
     private bool _appLogDirty;
+    private SiaPrivacyToggle? _privacyToggle;
+
+    /// <summary>Ищет кисть темы по ключу ресурса (FlGreenBrush, FlWarnBrush, FlMutedBrush).</summary>
+    private sealed class ResourceBrushConverter : IValueConverter
+    {
+        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+            => value is string key ? Application.Current?.Resources[key] as IBrush : null;
+
+        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+            => throw new NotSupportedException();
+    }
+
+    private static readonly ResourceBrushConverter ResourceBrush = new();
+
+    /// <summary>true → кисть ресурса из параметра (по умолчанию FlAlarmBrush), false → обычный цвет текста.</summary>
+    private sealed class WarningBrushConverter : IValueConverter
+    {
+        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+        {
+            bool on = value is bool b && b;
+            string key = on ? (parameter as string ?? "FlAlarmBrush") : "FlTextBrush";
+            return Application.Current?.Resources[key] as IBrush;
+        }
+
+        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+            => throw new NotSupportedException();
+    }
+
+    private sealed class BoldWeightConverter : IValueConverter
+    {
+        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+            => value is bool b && b ? FontWeight.Bold : FontWeight.Normal;
+
+        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+            => throw new NotSupportedException();
+    }
+
+    private static readonly WarningBrushConverter WarningBrush = new();
+    private static readonly BoldWeightConverter BoldWeight = new();
 
     public MainWindow(SiaUiRuntime runtime, MainViewModel vm) : base(runtime)
     {
@@ -42,6 +86,12 @@ public sealed class MainWindow : SiaShellWindow
         MinWidth = 1100;
         MinHeight = 700;
         DataContext = vm;
+        // Штатный глазик приватности Kit — единственное место, где меняется показ
+        // чувствительных данных (опция ядра showSensitive). Своей кнопки в теле нет.
+        _privacyToggle = new SiaPrivacyToggle(runtime);
+        SetHeaderRight(_privacyToggle);
+        vm.ShowSensitiveHandler = shown => Runtime.SetOptionValue(
+            SiaBuiltInCommands.ShowSensitiveOptionId, JsonValue.Create(shown));
         Body = BuildBody();
 
         _capture = new UiCaptureService(this, vm);
@@ -58,6 +108,7 @@ public sealed class MainWindow : SiaShellWindow
         vm.AppLog.CollectionChanged += OnAppLogChanged;
         vm.PropertyChanged += OnViewModelPropertyChanged;
         KitTheme.ThemeApplied += OnThemeApplied;
+        SyncPrivacyFromRuntime();
 
         Opened += (_, _) =>
         {
@@ -72,6 +123,7 @@ public sealed class MainWindow : SiaShellWindow
         base.OnRuntimeChanged();
         if (_vm is null) return;
         KitTheme.SyncFromRuntime();
+        SyncPrivacyFromRuntime();
         _vm.ApplyTheme(Runtime.State.ThemeId, persist: false);
         if (!string.Equals(Localization.Language, Runtime.State.Language, StringComparison.OrdinalIgnoreCase))
             _vm.SetLanguage(Runtime.State.Language, persist: true);
@@ -85,6 +137,58 @@ public sealed class MainWindow : SiaShellWindow
     private void ResetBodyScroll()
     {
         if (_bodyScroll is not null) _bodyScroll.Offset = new Vector(0, 0);
+    }
+
+    /// <summary>
+    /// Единый источник приватности — положительная опция ядра showSensitive:
+    /// false (глазик перечёркнут) — IP, SSID и пути скрыты; true — показаны.
+    /// </summary>
+    private void SyncPrivacyFromRuntime()
+    {
+        if (_vm is null) return;
+        JsonNode? node = Runtime.GetOptionValue(SiaBuiltInCommands.ShowSensitiveOptionId);
+        bool shown = node is JsonValue value && value.TryGetValue(out bool b) && b;
+        if (_vm.HideIp != !shown)
+        {
+            _vm.HideIp = !shown;
+        }
+    }
+
+    /// <summary>
+    /// Штатный индикатор COM-порта на месте прежней кнопки скрытия IP: точка состояния,
+    /// имя выбранного порта и подпись. Ничего не переключает — только показывает.
+    /// </summary>
+    private static Control BuildComIndicator(MainViewModel vm)
+    {
+        var dot = new Ellipse
+        {
+            Width = 10,
+            Height = 10,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        dot.Bind(Shape.FillProperty, new Binding(nameof(MainViewModel.ComIndicatorBrushKey)) { Converter = ResourceBrush });
+        ToolTip.SetTip(dot, vm.ComIndicatorTooltip);
+
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
+        row.Children.Add(dot);
+        var port = MakeBound(nameof(MainViewModel.ComIndicatorPort));
+        port.FontWeight = FontWeight.SemiBold;
+        row.Children.Add(port);
+        row.Children.Add(MakeBound(nameof(MainViewModel.ComIndicatorState), "small"));
+
+        var badge = new Border
+        {
+            Name = "ComPortIndicator",
+            Child = row,
+            Background = Brush("FlPanelAltBrush"),
+            BorderBrush = Brush("FlLineBrush"),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(KitTheme.Current.ButtonRadius),
+            Padding = new Thickness(10, 5),
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        badge.Bind(ToolTip.TipProperty, new Binding(nameof(MainViewModel.ComIndicatorTooltip)));
+        return badge;
     }
 
     private static IBrush? Brush(string key) => Application.Current?.Resources[key] as IBrush;
@@ -157,7 +261,7 @@ public sealed class MainWindow : SiaShellWindow
 
         // ---- Board, port and firmware -------------------------------------
         var top = new StackPanel { Spacing = 8 };
-        var boardRow = MakeGrid("Auto,170,Auto,*,Auto,Auto,Auto,Auto");
+        var boardRow = MakeGrid("Auto,170,Auto,*,Auto,Auto,Auto");
         boardRow.ColumnSpacing = 8;
         boardRow.Children.Add(MakeText(Localization.T("ui.board"), "caption"));
         var boards = new ComboBox { ItemsSource = vm.Boards, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Center };
@@ -172,9 +276,9 @@ public sealed class MainWindow : SiaShellWindow
         Grid.SetColumn(refresh, 4); boardRow.Children.Add(refresh);
         var stateText = MakeBound(nameof(MainViewModel.StateText)); stateText.FontWeight = FontWeight.SemiBold;
         Grid.SetColumn(stateText, 5); boardRow.Children.Add(stateText);
-        var hideIp = MakeBoundButton(nameof(MainViewModel.HideIpLabel), vm.ToggleHideIpCommand);
-        ToolTip.SetTip(hideIp, Localization.T("theme.hide_ip_tooltip"));
-        Grid.SetColumn(hideIp, 6); boardRow.Children.Add(hideIp);
+        // На месте прежней кнопки «IP скрыт» — индикатор COM-порта.
+        var comIndicator = BuildComIndicator(vm);
+        Grid.SetColumn(comIndicator, 6); boardRow.Children.Add(comIndicator);
         top.Children.Add(boardRow);
 
         var firmwareRow = MakeGrid("Auto,*,Auto,Auto,Auto");
@@ -189,7 +293,13 @@ public sealed class MainWindow : SiaShellWindow
         Grid.SetColumn(pack, 4); firmwareRow.Children.Add(pack);
         top.Children.Add(firmwareRow);
 
-        top.Children.Add(MakeBound(nameof(MainViewModel.ImageSummary)));
+        // Сводка о выбранной прошивке. Когда у плана есть подсказка о наборе файлов —
+        // текст красный (цвет темы FlAlarmBrush) и жирный; обычные сообщения не меняются.
+        var imageSummary = MakeBound(nameof(MainViewModel.ImageSummary));
+        imageSummary.TextWrapping = TextWrapping.Wrap;
+        imageSummary.Bind(TextBlock.ForegroundProperty, new Binding(nameof(MainViewModel.HasPlanHint)) { Converter = WarningBrush });
+        imageSummary.Bind(TextBlock.FontWeightProperty, new Binding(nameof(MainViewModel.HasPlanHint)) { Converter = BoldWeight });
+        top.Children.Add(imageSummary);
         var zipRow = MakeGrid("Auto,*"); zipRow.ColumnSpacing = 8;
         zipRow.Bind(IsVisibleProperty, new Binding(nameof(MainViewModel.HasZipSaved)));
         zipRow.Children.Add(MakeText(Localization.T("zip.saved_here"), "caption"));

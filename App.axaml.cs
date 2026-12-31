@@ -1,5 +1,6 @@
 /* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text;
 using Avalonia;
 using Avalonia.Controls;
@@ -12,6 +13,7 @@ using SiaFlasher.ViewModels;
 using SiaFlasher.Views;
 using SiaGlobe.UI.Kit;
 using SiaGlobe.UI.Kit.Composition;
+using SiaGlobe.UI.Kit.Contracts;
 
 namespace SiaFlasher;
 
@@ -72,6 +74,12 @@ public partial class App : Application
             if (!string.IsNullOrWhiteSpace(configService.Config.Theme))
             {
                 _runtime.SetTheme(configService.Config.Theme);
+            }
+            if (!_runtime.State.Options.ContainsKey(SiaBuiltInCommands.ShowSensitiveOptionId))
+            {
+                // Перенос старого hide_ip (true = скрыто) в каноническую положительную
+                // опцию ядра showSensitive; дальше источник истины — только ui.json.
+                _runtime.SetOptionValue(SiaBuiltInCommands.ShowSensitiveOptionId, JsonValue.Create(!configService.Config.HideIp));
             }
             _runtime.ApplyToApplication();
             KitTheme.SyncFromRuntime();

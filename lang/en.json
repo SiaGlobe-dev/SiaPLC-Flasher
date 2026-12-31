@@ -60,6 +60,12 @@
   "port.com_default": "COM",
   "port.usb_uart": "USB-UART",
   "fmt.port_baud": "{0} · {1} baud",
+  "com.indicator_none": "No COM port",
+  "com.indicator_open": "open",
+  "com.indicator_closed": "closed",
+  "com.indicator_tip_none": "No COM port selected — choose the board port in the list",
+  "com.indicator_tip_open_fmt": "COM port {0} is open by the Serial monitor · {1} baud",
+  "com.indicator_tip_closed_fmt": "COM port {0} is selected, monitor is closed",
   "monitor.close": "Close monitor",
   "monitor.open": "Open monitor",
   "autoscroll.on": "Auto-scroll: on",
@@ -275,6 +281,8 @@
   "preview.connection_error": "Window connection error: ",
   "header.settings_tip": "Program settings",
   "header.update_tip": "Check for updates with SiaSetup",
+  "header.privacy_show_tip": "Show sensitive data: board IP, SSID and local paths",
+  "header.privacy_hide_tip": "Hide sensitive data: board IP, SSID and local paths",
   "window.minimize": "Minimize",
   "window.maximize": "Maximize",
   "window.close": "Close",
@@ -352,9 +360,6 @@
   "theme.wifi_caption": "Board Wi-Fi setup",
   "theme.log_title": "What's happening",
   "theme.serial_caption": "Serial monitor",
-  "theme.theme_tooltip": "LUMA-1 — light friendly mode",
-  "theme.hide_ip_on": "🙈 IP hidden",
-  "theme.hide_ip_off": "👁 IP visible",
-  "theme.hide_ip_tooltip": "Toggle board IP display: asterisks http://192.168.***.***. Copy and open dashboard keep using the full address"
+  "theme.theme_tooltip": "LUMA-1 — light friendly mode"
  }
 }

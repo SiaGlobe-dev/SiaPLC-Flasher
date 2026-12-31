@@ -89,6 +89,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private bool _flashing;
     private bool _monitorDesired;
     private bool _loadingWifiProfile;
+    private bool _suppressPrivacyPublish;
     private bool _initializing = true;
     private bool _disposed;
     private Task? _operationTask;
@@ -168,7 +169,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
 
         ToggleAutoScrollCommand = new RelayCommand(() => AutoScroll = !AutoScroll);
-        ToggleHideIpCommand = new RelayCommand(() => HideIp = !HideIp);
         ToggleForceFileSetCommand = new RelayCommand(() => ForceFileSet = !ForceFileSet);
         OpenUrlCommand = new RelayCommand(p => OpenUrl(p as string));
         CheckUpdatesCommand = new RelayCommand(CheckUpdates);
@@ -231,7 +231,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public RelayCommand DeleteWifiProfileCommand { get; }
     public AsyncRelayCommand WriteWifiCommand { get; }
     public RelayCommand ToggleAutoScrollCommand { get; }
-    public RelayCommand ToggleHideIpCommand { get; }
     public RelayCommand ToggleForceFileSetCommand { get; }
     public RelayCommand OpenUrlCommand { get; }
     public RelayCommand CheckUpdatesCommand { get; }
@@ -242,6 +241,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public Action? CloseSettingsHandler { get; set; }
     public Func<bool>? SettingsOpenHandler { get; set; }
     public Action<string>? SelectUiLanguageHandler { get; set; }
+
+    /// <summary>Публикует положительную опцию ядра showSensitive при ручном изменении маскирования.</summary>
+    public Action<bool>? ShowSensitiveHandler { get; set; }
 
     public event Action? SerialScrollRequested;
     public event Action? UiScaleChanged;
@@ -257,7 +259,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public string WifiCardCaption => Localization.T("theme.wifi_caption");
     public string LogCardTitle => Localization.T("theme.log_title");
     public string SerialCardCaption => Localization.T("theme.serial_caption");
-    public string HideIpTooltip => Localization.T("theme.hide_ip_tooltip");
     public string FooterBrand => Localization.T("footer.brand");
     public string FooterSiteLabel => Localization.T("footer.site_label");
     public string FooterSiteUrl => Localization.T("footer.site_url");
@@ -388,8 +389,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(WifiCardCaption));
         OnPropertyChanged(nameof(LogCardTitle));
         OnPropertyChanged(nameof(SerialCardCaption));
-        OnPropertyChanged(nameof(HideIpLabel));
-        OnPropertyChanged(nameof(HideIpTooltip));
         OnPropertyChanged(nameof(FooterBrand));
         OnPropertyChanged(nameof(FooterSiteLabel));
         OnPropertyChanged(nameof(FooterSiteUrl));
@@ -491,8 +490,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(LogCardTitle));
         OnPropertyChanged(nameof(SerialCardCaption));
         OnPropertyChanged(nameof(ProgressCardCaption));
-        OnPropertyChanged(nameof(HideIpLabel));
-        OnPropertyChanged(nameof(HideIpTooltip));
         OnPropertyChanged(nameof(FooterBrand));
         OnPropertyChanged(nameof(FooterSiteLabel));
         OnPropertyChanged(nameof(FooterSiteUrl));
@@ -502,6 +499,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(FooterLicense));
         OnPropertyChanged(nameof(StateText));
         OnPropertyChanged(nameof(MonitorPortLabel));
+        NotifyComIndicator();
         OnPropertyChanged(nameof(MonitorToggleText));
         if (_serialStatusKey is not null)
         {
@@ -597,6 +595,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 }
 
                 OnPropertyChanged(nameof(MonitorPortLabel));
+                NotifyComIndicator();
                 RaiseCommandStates();
             }
         }
@@ -625,6 +624,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 _config.Config.MonitorBaud = value;
                 ScheduleSave();
                 OnPropertyChanged(nameof(MonitorPortLabel));
+                NotifyComIndicator();
                 if (!_flashing && IsMonitorOpen)
                 {
                     RestartMonitor();
@@ -669,6 +669,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         get => _imageSummary;
         private set => SetProperty(ref _imageSummary, value);
     }
+
+    /// <summary>У выбранного плана есть подсказка — текст сводки на форме выделяется красным и жирным.</summary>
+    public bool HasPlanHint => _plan is not null && !string.IsNullOrWhiteSpace(_plan.Hint);
 
     public string ZipStatusText
     {
@@ -781,6 +784,39 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         ? Localization.T("port.not_selected")
         : Localization.F("fmt.port_baud", SelectedPort.PortName, SelectedMonitorBaud);
 
+    // ---- Индикатор COM-порта (на месте прежней кнопки скрытия IP) -------------
+
+    /// <summary>Имя выбранного порта без описания устройства: COM5; без порта — локализованная подпись.</summary>
+    public string ComIndicatorPort => SelectedPort?.PortName ?? Localization.T("com.indicator_none");
+
+    /// <summary>Состояние выбранного порта: открыт монитором или закрыт; без порта подписи нет.</summary>
+    public string ComIndicatorState => SelectedPort is null
+        ? ""
+        : IsMonitorOpen
+            ? Localization.T("com.indicator_open")
+            : Localization.T("com.indicator_closed");
+
+    /// <summary>Ключ ресурса темы для точки индикатора: порт открыт — зелёный, закрыт — жёлтый, не выбран — серый.</summary>
+    public string ComIndicatorBrushKey => SelectedPort is null
+        ? "FlMutedBrush"
+        : IsMonitorOpen
+            ? "FlGreenBrush"
+            : "FlWarnBrush";
+
+    public string ComIndicatorTooltip => SelectedPort is null
+        ? Localization.T("com.indicator_tip_none")
+        : IsMonitorOpen
+            ? Localization.F("com.indicator_tip_open_fmt", SelectedPort.PortName, _selectedMonitorBaud)
+            : Localization.F("com.indicator_tip_closed_fmt", SelectedPort.PortName);
+
+    private void NotifyComIndicator()
+    {
+        OnPropertyChanged(nameof(ComIndicatorPort));
+        OnPropertyChanged(nameof(ComIndicatorState));
+        OnPropertyChanged(nameof(ComIndicatorBrushKey));
+        OnPropertyChanged(nameof(ComIndicatorTooltip));
+    }
+
     public bool IsMonitorOpen
     {
         get => _isMonitorOpen;
@@ -789,6 +825,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             if (SetProperty(ref _isMonitorOpen, value))
             {
                 OnPropertyChanged(nameof(MonitorToggleText));
+                NotifyComIndicator();
             }
         }
     }
@@ -908,7 +945,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             }
 
             OnPropertyChanged();
-            OnPropertyChanged(nameof(HideIpLabel));
             OnPropertyChanged(nameof(DisplayBoardUrl));
             OnPropertyChanged(nameof(WifiSsidDisplay));
             OnPropertyChanged(nameof(WifiStatusText));
@@ -918,12 +954,36 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 CopyStatusText = Localization.F("ip.copied_fmt", value ? BoardLogParser.MaskIp(BoardIp) : BoardIp);
             }
 
-            ScheduleSave();
-            AddAppLog(value ? Localization.T("log.ip_hidden") : Localization.T("log.ip_shown"), LogKind.Info);
+            if (!_suppressPrivacyPublish)
+            {
+                ScheduleSave();
+                AddAppLog(value ? Localization.T("log.ip_hidden") : Localization.T("log.ip_shown"), LogKind.Info);
+                ShowSensitiveHandler?.Invoke(!value);
+            }
         }
     }
 
-    public string HideIpLabel => Localization.T(HideIp ? "theme.hide_ip_on" : "theme.hide_ip_off");
+    /// <summary>
+    /// Временная маскировка кадра/предпросмотра: не трогает опцию showSensitive,
+    /// конфиг и журнал — только пиксели и тексты на время съёмки.
+    /// </summary>
+    public void SetMaskingForCapture(bool hidden)
+    {
+        if (HideIp == hidden)
+        {
+            return;
+        }
+
+        _suppressPrivacyPublish = true;
+        try
+        {
+            HideIp = hidden;
+        }
+        finally
+        {
+            _suppressPrivacyPublish = false;
+        }
+    }
 
     private string DisplaySsid(string? ssid) => HideIp ? BoardLogParser.MaskSsid(ssid) : (ssid ?? "").Trim();
 
@@ -1202,7 +1262,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _autoScroll = cfg.AutoScroll;
         OnPropertyChanged(nameof(AutoScroll));
         OnPropertyChanged(nameof(HideIp));
-        OnPropertyChanged(nameof(HideIpLabel));
         OnPropertyChanged(nameof(DisplayBoardUrl));
 
         WifiProfiles.Clear();
@@ -1265,6 +1324,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
 
         OnPropertyChanged(nameof(WifiSummaryText));
+        OnPropertyChanged(nameof(HasPlanHint));
         RaiseCommandStates();
     }
 
@@ -1315,6 +1375,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             _selectedPort = match;
             OnPropertyChanged(nameof(SelectedPort));
             OnPropertyChanged(nameof(MonitorPortLabel));
+            NotifyComIndicator();
             if (!string.Equals(_config.Config.Port, newName, StringComparison.OrdinalIgnoreCase))
             {
                 _config.Config.Port = newName;
@@ -2612,6 +2673,21 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 });
             }
 
+            case "set_show_sensitive":
+            case "set_privacy":
+            {
+                var shown = TryBool(request, "show") ?? TryBool(request, "show_sensitive") ?? TryBool(request, "sensitive");
+                return await OnUiAsync(() =>
+                {
+                    if (shown.HasValue)
+                    {
+                        HideIp = !shown.Value;
+                    }
+
+                    return BuildStateJson();
+                });
+            }
+
             case "set_language":
             case "set_lang":
             {
@@ -3003,7 +3079,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             ["state_label"] = StateText,
             ["board_ip"] = BoardIp,
             ["board_url"] = HasBoardIp ? BoardUrl : "",
+            ["board_url_display"] = DisplayBoardUrl,
             ["hide_ip"] = HideIp,
+            ["show_sensitive"] = !HideIp,
             ["last_operation_ok"] = _lastOpOk,
             ["last_operation_message"] = overrideMessage ?? _lastOpMessage,
             ["theme"] = _theme.Id,
@@ -3023,7 +3101,14 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 ["status"] = UpdateStatusText,
                 ["updater"] = UpdateService.SetupPath,
             },
-            ["hide_ip_tooltip"] = HideIpTooltip,
+            ["com_indicator"] = new JsonObject
+            {
+                ["port"] = SelectedPort?.PortName ?? "",
+                ["open"] = IsMonitorOpen,
+                ["state"] = ComIndicatorState,
+                ["brush"] = ComIndicatorBrushKey,
+                ["tooltip"] = ComIndicatorTooltip,
+            },
             ["footer"] = new JsonObject
             {
                 ["brand"] = FooterBrand,

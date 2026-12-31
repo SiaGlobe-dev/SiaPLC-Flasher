@@ -1,4 +1,4 @@
-<!-- SiaGlobe · Документ ИИ · MANIFEST-DOC-AI · описывает: SiaPLC-Flasher v0.1.45 · дата: 2026-12-31 · проверено: да -->
+<!-- SiaGlobe · Документ ИИ · MANIFEST-DOC-AI · описывает: SiaPLC-Flasher v0.1.47 · дата: 2026-12-31 · проверено: да -->
 
 # SiaPLC-Flasher
 
@@ -20,13 +20,13 @@ talks to other ecosystem tools through the local named pipe `\\.\pipe\sia.flashe
 progress and readable light text. Made for long engineering sessions and matches the QUBIT-11 palette
 of SiaPLC-FBD-Mini.
 
-![SiaPLC-Flasher in the LUMA-1 theme](https://raw.githubusercontent.com/SiaGlobe-dev/SiaPLC-Flasher/v0.1.45/showcase/screen-luma-1.png)
+![SiaPLC-Flasher in the LUMA-1 theme](https://raw.githubusercontent.com/SiaGlobe-dev/SiaPLC-Flasher/v0.1.47/showcase/screen-luma-1.png)
 
-![SiaPLC-Flasher in the VECTRA-9 theme](https://raw.githubusercontent.com/SiaGlobe-dev/SiaPLC-Flasher/v0.1.45/showcase/screen-vectra-9.png)
+![SiaPLC-Flasher in the VECTRA-9 theme](https://raw.githubusercontent.com/SiaGlobe-dev/SiaPLC-Flasher/v0.1.47/showcase/screen-vectra-9.png)
 
-![SiaPLC-Flasher in the KIBER-7 theme](https://raw.githubusercontent.com/SiaGlobe-dev/SiaPLC-Flasher/v0.1.45/showcase/screen-kiber-7.png)
+![SiaPLC-Flasher in the KIBER-7 theme](https://raw.githubusercontent.com/SiaGlobe-dev/SiaPLC-Flasher/v0.1.47/showcase/screen-kiber-7.png)
 
-![SiaPLC-Flasher in the QUBIT-11 theme](https://raw.githubusercontent.com/SiaGlobe-dev/SiaPLC-Flasher/v0.1.45/showcase/screen-qubit-11.png)
+![SiaPLC-Flasher in the QUBIT-11 theme](https://raw.githubusercontent.com/SiaGlobe-dev/SiaPLC-Flasher/v0.1.47/showcase/screen-qubit-11.png)
 
 Switch themes right in the window header: **LUMA-1** / **VECTRA-9** / **KIBER-7** / **QUBIT-11**. The choice is saved in
 the Kit `ui.json` state. The same header has a compact **RU / EN / ZH** language selector and an update icon
@@ -57,12 +57,18 @@ at the top of the window; the missing-installer message is never silent. No upda
   `partitions.bin`, `firmware.bin`, `littlefs.bin` when present), writes a short instructions file and packs
   the same files into `SiaPLC-FBD-Mini-firmware.zip` right in that folder. The form shows a **ZIP saved here**
   box with the folder path so the files can be copied to a USB drive or taken to another PC.
-- **Hide IP toggle in the header** — on by default. The button shows the current state: **IP hidden** (🙈 IP скрыт) or **IP visible** (👁 IP виден); clicking toggles the mask. It masks the address as `http://192.168.***.***` in the
-  Board online card, Serial monitor lines and System log, and partially masks the Wi-Fi network name (for example
-  `MyHomeWiFi` → `My***Fi`) in the SSID field, profile list, statuses and log, while **Copy IP** and
-  **Open dashboard in browser** keep working with the real full address. Toggling re-masks existing Serial monitor
-  and journal lines immediately. The choice is saved as `hide_ip` in
-  `flasher.config.json`; screenshots and `capture_ui` previews are always captured with the mask on.
+- **Privacy eye in the header (SiaGlobe.UI.Kit)** — the standard `SiaPrivacyToggle` in the right side of the header is
+  the only switch for sensitive data; its state is the Kit option `showSensitive` in `ui.json` (off by default).
+  A crossed eye means masked: the board address reads `http://192.168.***.***`, and the Wi-Fi network name is
+  partially masked (for example `MyHomeWiFi` → `My***Fi`) in the SSID field, profile list, statuses and log, while
+  **Copy IP** and **Open dashboard in browser** keep working with the real full address. An open eye shows the real
+  values. Toggling re-masks existing Serial monitor and journal lines immediately. The same option is the
+  **Show sensitive data** checkbox in the Kit settings window. Screenshots and `capture_ui` previews are always
+  captured with the mask on, without changing the saved option.
+- **COM-port indicator** — in the board row, where the hide-IP toggle used to be, there is a read-only badge with a
+  status dot, the selected port name and its state: **открыт** (green, Serial monitor open), **закрыт** (warning
+  colour, port selected, monitor closed) or **COM-порт не выбран** (muted). It is not a button and never opens or
+  closes the port.
 - **Field Wi-Fi provisioning via NVS** — generates an NVS image for namespace `fbd-wifi` with keys `ssid`,
   `pass` and `origin=user`, writes it to the NVS partition (`0x9000`, size `0x5000` on ESP32-S3 by default),
   reboots the board and watches for the new IP. Compatible with SiaPLC-FBD-Mini firmware. Wi-Fi credentials live
@@ -83,7 +89,7 @@ at the top of the window; the missing-installer message is never silent. No upda
   of the window. Nothing is downloaded or installed automatically.
 - **Named pipe `\\.\pipe\sia.flasher`** — JSON line protocol: `ping`, `state` / `info`, `show` / `window`,
   `load_and_flash`, `set_wifi`, `format_board`, `restart_board`, `pack_zip`, `capture_ui`, `capture_settings`, `open_settings`, `close_settings`,
-  `set_theme`, `set_hide_ip`, `set_language`, `set_display`.
+  `set_theme`, `set_show_sensitive` (alias `set_privacy`), `set_hide_ip` (legacy inverse), `set_language`, `set_display`.
 - **No hardcoded paths, ports, SSIDs or baud rates in code** — board profiles, baud options, Wi-Fi namespace
   keys and default settings live in the embedded `flasher.defaults.json`; runtime settings live in
   `flasher.config.json`, Wi-Fi credentials live in `_private/Network.private.json` next to the executable.
@@ -103,8 +109,8 @@ at the top of the window; the missing-installer message is never silent. No upda
   `GET /api/shot?theme=luma-1&format=webp&quality=78&out=<путь.webp>` (или `format=png`).
   Захват `RenderTargetBitmap` теперь всегда исполняется в UI-нити — фоновый HTTP-запрос больше не роняет
   программу. Перед сохранением кадра `UiCaptureService` закрашивает пути и IP-адреса, найденные в
-  видимых подписях и полях, фоном самой формы; `hide_ip` при этом остаётся включён. Это только пиксели
-  снимка: настройки, рабочая форма и конфиг не меняются. Главный кадр витрины — LUMA-1; полный —
+  видимых подписях и полях, фоном самой формы; маска на время съёмки включается принудительно
+  (`SetMaskingForCapture`), не меняя опцию `showSensitive`, конфиг и рабочую форму. Главный кадр витрины — LUMA-1; полный —
   `screen-<тема>.png` без чужих фонов/теней и без скруглений, превью — `preview-<тема>.webp` 720×420
   (LUMA-1: качество около 78, ≤32 КБ). Остальные три темы — QUBIT-11, VECTRA-9, KIBER-7. Каждый кадр
   проверяется глазами на обрезку, скругления и приватность IP/SSID/путей.
@@ -127,12 +133,15 @@ One JSON object per line in, one JSON object per line out:
 {"cmd":"set_display","fontSize":20,"zoom":1.0}
 {"cmd":"open_settings"}
 {"cmd":"capture_settings","theme":"luma-1","language":"ru","outPng":"C:\\Temp\\settings.png"}
+{"cmd":"set_show_sensitive","show":true}
 {"cmd":"set_hide_ip","hide":true}
 ```
 
 `state` returns the selected COM port, state (`idle` / `monitor` / `flashing`), the last found board IP, flash
-progress, theme, language, interface scale, `start_in_tray`, `open_maximized`, `hide_ip`, update status and pipe
-statistics.
+progress, theme, language, interface scale, `start_in_tray`, `open_maximized`, `show_sensitive` (canonical Kit
+option, `true` = sensitive data shown), `hide_ip` (legacy inverse), `com_indicator` (`port`, `open`, `state`),
+update status and pipe statistics. `set_show_sensitive` writes the same `showSensitive` option as the header eye;
+`set_hide_ip` is kept for older clients and calls the same path.
 
 ## Requirements and build
 
@@ -180,11 +189,16 @@ Serial-монитор слева и блок «Что происходит» с�
 `SiaPLC-FBD-Mini-firmware.zip`; на форме появляется окно «ZIP сохранён тут» с путём к папке. Если рядом с
 `firmware.bin` есть `littlefs.bin`, он автоматически включается в общий набор прошивки по адресу раздела из
 `partitions.bin`. В теме **VECTRA-9** все кнопки, поля ввода, выпадающие списки и переключатели — строго квадратные
-(2 px), в **LUMA-1** и **KIBER-7** — мягкие скругления 12 px. Кнопка в шапке показывает состояние — «🙈 IP скрыт»
-или «👁 IP виден» — и переключает маску. Она скрывает адрес платы как `http://192.168.***.***` в карточке сети,
-Serial-мониторе и системном журнале и частично скрывает имя Wi-Fi сети (например, `MyHomeWiFi` → `My***Fi`) в
-поле SSID, списке профилей, статусах и журнале, не мешая копированию и открытию пульта по реальному адресу;
-при переключении уже существующие строки монитора и журнала маскируются сразу. Рабочие настройки хранятся в `flasher.config.json`, Wi-Fi — в `_private/Network.private.json` рядом с
+(2 px), в **LUMA-1** и **KIBER-7** — мягкие скругления 12 px. Справа в шапке — штатный глазик приватности Kit
+(`SiaPrivacyToggle`): перечёркнутый глаз скрывает адрес платы как `http://192.168.***.***`, а имя Wi-Fi сети
+(например, `MyHomeWiFi` → `My***Fi`) — в поле SSID, списке профилей, статусах и журнале, не мешая копированию и
+открытию пульта по реальному адресу; открытый глаз показывает реальные значения. Состояние живёт в опции ядра
+`showSensitive` (`ui.json`), и тот же флажок «Показывать чувствительные данные» есть в штатных настройках Kit.
+При переключении уже существующие строки монитора и журнала маскируются сразу. В строке платы на месте прежней
+кнопки скрытия IP — индикатор COM-порта: точка состояния, имя выбранного порта и подпись «открыт»/«закрыт»/
+«COM-порт не выбран»; это не кнопка, порт он не открывает. Сводка о выбранном наборе файлов с подсказкой
+«Для переноса на другой компьютер…» выделяется красным цветом темы (`FlAlarmBrush`) и жирным шрифтом; обычные
+сообщения о прошивке остаются в обычном цвете. Рабочие настройки хранятся в `flasher.config.json`, Wi-Fi — в `_private/Network.private.json` рядом с
 программой (папка `_private` не попадает в git и архивы); локальное управление — через именованный канал
 `\\.\pipe\sia.flasher` без IP-портов. Паспорт витрины с описаниями на русском, английском и китайском и
 скриншотами четырёх тем лежит в `showcase/`.

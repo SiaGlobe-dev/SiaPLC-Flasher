@@ -63,11 +63,9 @@ public sealed class UiCaptureService
     public async Task<JsonObject> CaptureWindowAsync(Window window, string? theme, string? outPng, string suffix = "window")
     {
         // Snapshots always use masked IPs: previews and screenshots show only http://192.168.***.***.
+        // Маскировка временная: опция ядра showSensitive и конфиг не меняются.
         var previousHideIp = _vm.HideIp;
-        if (!previousHideIp)
-        {
-            _vm.HideIp = true;
-        }
+        _vm.SetMaskingForCapture(true);
 
         if (!string.IsNullOrWhiteSpace(theme))
         {
@@ -183,10 +181,7 @@ public sealed class UiCaptureService
                 ["texts"] = texts,
             },
         };
-        if (!previousHideIp)
-        {
-            _vm.HideIp = false;
-        }
+        _vm.SetMaskingForCapture(previousHideIp);
 
         return result;
     }

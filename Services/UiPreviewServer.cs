@@ -7,6 +7,8 @@ using System.Text.Json.Nodes;
 using Avalonia.Threading;
 using SiaFlasher.Models;
 using SiaFlasher.ViewModels;
+using SiaGlobe.UI.Kit;
+using SiaGlobe.UI.Kit.Contracts;
 
 namespace SiaFlasher.Services;
 
@@ -180,11 +182,23 @@ public sealed class UiPreviewServer : IDisposable
                     case "monitor_demo":
                         _vm.PreviewShowMonitor();
                         break;
+                    case "monitor_toggle":
+                        _vm.ToggleMonitorCommand.Execute(null);
+                        break;
                     case "normal":
                         _vm.PreviewShowNormal();
                         break;
                     case "updates_check":
                         _vm.CheckUpdatesCommand.Execute(null);
+                        break;
+                    case "privacy_show":
+                        SetPrivacyOption(true);
+                        break;
+                    case "privacy_hide":
+                        SetPrivacyOption(false);
+                        break;
+                    case "privacy_toggle":
+                        SetPrivacyOption(!IsPrivacyOptionShown());
                         break;
                     case "theme":
                         if (!string.IsNullOrWhiteSpace(theme))
@@ -208,6 +222,18 @@ public sealed class UiPreviewServer : IDisposable
             }
         });
         return tcs.Task;
+    }
+
+    private static bool IsPrivacyOptionShown()
+    {
+        JsonNode? node = SiaUiBootstrap.Current?.GetOptionValue(SiaBuiltInCommands.ShowSensitiveOptionId);
+        return node is JsonValue value && value.TryGetValue(out bool shown) && shown;
+    }
+
+    /// <summary>Тот же путь, что у штатного глазика Kit: запись положительной опции showSensitive в ядро.</summary>
+    private static void SetPrivacyOption(bool shown)
+    {
+        SiaUiBootstrap.Current?.SetOptionValue(SiaBuiltInCommands.ShowSensitiveOptionId, JsonValue.Create(shown));
     }
 
     private static Dictionary<string, string> ParseQuery(string query)

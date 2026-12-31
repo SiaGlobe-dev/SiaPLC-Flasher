@@ -60,6 +60,12 @@
   "port.com_default": "COM",
   "port.usb_uart": "USB-UART",
   "fmt.port_baud": "{0} · {1} бод",
+  "com.indicator_none": "COM-порт не выбран",
+  "com.indicator_open": "открыт",
+  "com.indicator_closed": "закрыт",
+  "com.indicator_tip_none": "COM-порт не выбран — выберите порт платы в списке",
+  "com.indicator_tip_open_fmt": "COM-порт {0} открыт Serial-монитором · {1} бод",
+  "com.indicator_tip_closed_fmt": "COM-порт {0} выбран, монитор закрыт",
   "monitor.close": "Закрыть монитор",
   "monitor.open": "Открыть монитор",
   "autoscroll.on": "Автопрокрутка: вкл",
@@ -275,6 +281,8 @@
   "preview.connection_error": "Ошибка связи с окном: ",
   "header.settings_tip": "Настройки программы",
   "header.update_tip": "Проверить обновления через SiaSetup",
+  "header.privacy_show_tip": "Показать чувствительные данные: IP платы, SSID и локальные пути",
+  "header.privacy_hide_tip": "Скрыть чувствительные данные: IP платы, SSID и локальные пути",
   "window.minimize": "Свернуть",
   "window.maximize": "Развернуть",
   "window.close": "Закрыть",
@@ -352,9 +360,6 @@
   "theme.wifi_caption": "Настройка Wi-Fi платы",
   "theme.log_title": "Что происходит",
   "theme.serial_caption": "Serial-монитор",
-  "theme.theme_tooltip": "LUMA-1 — светлый дружелюбный режим",
-  "theme.hide_ip_on": "🙈 IP скрыт",
-  "theme.hide_ip_off": "👁 IP виден",
-  "theme.hide_ip_tooltip": "Переключатель отображения IP платы: звёздочки http://192.168.***.***. Копирование и открытие пульта работают с полным адресом"
+  "theme.theme_tooltip": "LUMA-1 — светлый дружелюбный режим"
  }
 }

@@ -92,9 +92,6 @@ public sealed class ThemeLabels
     public string LogTitle { get; init; } = "";
     public string SerialCaption { get; init; } = "";
     public string ThemeTooltip { get; init; } = "";
-    public string HideIpOn { get; init; } = "";
-    public string HideIpOff { get; init; } = "";
-    public string HideIpTooltip { get; init; } = "";
 }
 
 public sealed class BoardProfile

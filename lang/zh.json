@@ -60,6 +60,12 @@
   "port.com_default": "COM",
   "port.usb_uart": "USB-UART",
   "fmt.port_baud": "{0} · {1} 波特",
+  "com.indicator_none": "未选择 COM 端口",
+  "com.indicator_open": "已打开",
+  "com.indicator_closed": "已关闭",
+  "com.indicator_tip_none": "未选择 COM 端口 — 请在列表中选择板卡端口",
+  "com.indicator_tip_open_fmt": "串口监视器已打开 COM 端口 {0} · {1} 波特",
+  "com.indicator_tip_closed_fmt": "已选择 COM 端口 {0}，监视器已关闭",
   "monitor.close": "关闭监视器",
   "monitor.open": "打开监视器",
   "autoscroll.on": "自动滚动：开",
@@ -275,6 +281,8 @@
   "preview.connection_error": "窗口连接错误：",
   "header.settings_tip": "程序设置",
   "header.update_tip": "使用 SiaSetup 检查更新",
+  "header.privacy_show_tip": "显示敏感数据：板卡 IP、SSID 和本地路径",
+  "header.privacy_hide_tip": "隐藏敏感数据：板卡 IP、SSID 和本地路径",
   "window.minimize": "最小化",
   "window.maximize": "最大化",
   "window.close": "关闭",
@@ -352,9 +360,6 @@
   "theme.wifi_caption": "板卡 Wi-Fi 设置",
   "theme.log_title": "正在发生什么",
   "theme.serial_caption": "串口监视器",
-  "theme.theme_tooltip": "LUMA-1 — 明亮友好模式",
-  "theme.hide_ip_on": "🙈 IP 已隐藏",
-  "theme.hide_ip_off": "👁 IP 可见",
-  "theme.hide_ip_tooltip": "切换板卡 IP 的显示方式：星号 http://192.168.***.***。复制和打开控制面板仍使用完整地址"
+  "theme.theme_tooltip": "LUMA-1 — 明亮友好模式"
  }
 }
