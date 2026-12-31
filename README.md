@@ -29,9 +29,8 @@ of SiaPLC-FBD-Mini.
 ![SiaPLC-Flasher in the QUBIT-11 theme](https://raw.githubusercontent.com/SiaGlobe-dev/SiaPLC-Flasher/main/showcase/screen-qubit-11.png)
 
 Switch themes right in the window header: **LUMA-1** / **VECTRA-9** / **KIBER-7** / **QUBIT-11**. The choice is saved in
-`flasher.config.json` as `luma-1` / `vectra-9` / `kiber-7` / `qubit-11`; old values `robot` / `space` are accepted and
-migrated automatically. The same header has a compact **RU / EN / ZH** language selector and an update icon
-that launches `SiaUpdater`.
+the Kit `ui.json` state. The same header has a compact **RU / EN / ZH** language selector and an update icon
+that opens **SiaSetup-SiaPLC.exe** from the parent installation folder. No update is started automatically.
 
 ## Features
 
@@ -76,12 +75,11 @@ that launches `SiaUpdater`.
   (base 1400×980 capped at 94 %, minimum 1100×700, scaled down to 1100×601 on a 1920×1140 work area at 125 %);
   the Serial monitor and the event log sit side by side (left Serial, right What's happening) inside the
   scrollable form, while cards keep their natural heights instead of stretching to fill the window.
-- **Four JSON themes and JSON localization** — `themes/luma-1.json`, `themes/vectra-9.json`,
-  `themes/kiber-7.json`, `themes/qubit-11.json` carry colors, geometry, fonts and localized labels; `lang/ru.json`, `lang/en.json`,
-  `lang/zh.json` hold all interface strings. Switching the language updates the header, theme labels, settings
-  window and status lines immediately, and persists `language` in `flasher.config.json`.
-- **SiaUpdater integration** — the update icon in the header calls `SiaUpdater.exe` next to the program with
-  `--check ... --show`; automatic checks use the silent `--auto` mode.
+- **SiaGlobe.UI.Kit shell and JSON localization** — the four themes, typography, settings and footer come from
+  `SiaGlobe.UI.Kit`; `lang/ru.json`, `lang/en.json`, `lang/zh.json` hold all interface strings. Switching the language
+  updates the header, captions, logs and status lines immediately.
+- **SiaSetup update path** — the update icon in the header opens `SiaSetup-SiaPLC.exe` from the parent folder of the
+  installed program; nothing is downloaded or installed automatically.
 - **Named pipe `\\.\pipe\sia.flasher`** — JSON line protocol: `ping`, `state` / `info`, `show` / `window`,
   `load_and_flash`, `set_wifi`, `format_board`, `restart_board`, `pack_zip`, `capture_ui`, `capture_settings`, `open_settings`, `close_settings`,
   `set_theme`, `set_hide_ip`, `set_language`, `set_display`.
@@ -138,7 +136,7 @@ statistics.
 ## Requirements and build
 
 - Windows 10/11 x64, .NET 10 Desktop Runtime (framework-dependent single-file publish).
-- `esptool.exe` and `SiaUpdater.exe` are shipped next to the published EXE.
+- `esptool.exe` is shipped next to the published EXE; updates are opened through SiaSetup.
 - Release builds are produced by SiaPublish from `build.json`; version lives in `SiaPLC-Flasher.csproj`.
 
 Repository layout:
@@ -146,14 +144,13 @@ Repository layout:
 ```
 SiaPLC-Flasher/
   Assets/            embedded defaults + application icon
-  Controls/          ThemeCard, FirmwareProgressControl, GridBackgroundControl, WindowChrome, Loc, LogTextEditor
+  Controls/          FirmwareProgressControl, GridBackgroundControl, Loc, LogTextEditor
   lang/              ru.json, en.json, zh.json — interface dictionary
-  themes/            luma-1.json, vectra-9.json, kiber-7.json — palettes and theme labels
   Models/            config, board profile, theme palettes, flash plan
-  Services/          config, DPAPI, localization, themes, serial monitor, esptool, NVS, pipe, capture, updater
+  Services/          config, DPAPI, localization, KitTheme adapter, serial monitor, esptool, NVS, pipe, capture, update launcher
   ViewModels/        MVVM view models, language/theme options, commands
-  Views/             MainWindow and SettingsWindow (Avalonia XAML)
-  showcase/          showcase passport (RU/EN/ZH) and LUMA-1 / VECTRA-9 / KIBER-7 screenshots
+  Views/             MainWindow on SiaGlobe.UI.Kit; application body built in code, settings from the kit
+  showcase/          showcase passport (RU/EN/ZH) and LUMA-1 / VECTRA-9 / KIBER-7 / QUBIT-11 screenshots
   config.json        runtime contour settings (pipe name)
   build.json         SiaPublish build contract
   LICENSE            MIT
@@ -164,12 +161,12 @@ SiaPLC-Flasher/
 **SiaPLC-Flasher** — портативная нативная утилита для Windows (C# / .NET 10 / Avalonia 12, без WebView2):
 прошивает готовые `.bin` в ESP32 и ESP32-S3 без PlatformIO и Python, показывает этапы прошивки, ведёт живой
 Serial-монитор с подсветкой сообщений SiaPLC и автоматическим поиском IP платы, а также записывает Wi-Fi
-в NVS-раздел `fbd-wifi` без пересборки прошивки. Три фирменные темы переключаются в шапке: светлая
-**LUMA-1**, тёмная тактическая **VECTRA-9** и яркая учебная **KIBER-7**. Рядом в шапке — компактный
-переключатель языков **RU / EN / ZH** и иконка проверки обновлений через `SiaUpdater`. Шестерёнка открывает
-собственное немодальное окно настроек без вкладок: общие параметры, отображение (размер шрифта и масштаб с мгновенным
+в NVS-раздел `fbd-wifi` без пересборки прошивки. Четыре фирменные темы `SiaGlobe.UI.Kit` переключаются в шапке:
+**LUMA-1**, **VECTRA-9**, **KIBER-7** и **QUBIT-11**. Рядом в шапке — компактный
+переключатель языков **RU / EN / ZH** и иконка проверки обновлений, открывающая `SiaSetup-SiaPLC.exe`. Шестерёнка открывает
+штатное немодальное окно настроек Kit: общие параметры, отображение (размер шрифта и масштаб с мгновенным
 применением), ярлык и трей, сведения о программе с версией из exe и кликабельными ссылками. Все подписи
-интерфейса и тем вынесены в JSON-словари `lang/` и `themes/`; знак программы (квадрат с молнией) в шапке и
+интерфейса вынесены в JSON-словари `lang/`; знак программы (квадрат с молнией) в шапке и
 трее берёт цвета из активной темы. Окно подстраивается под рабочую область экрана при масштабе 125–150 %;
 Serial-монитор слева и блок «Что происходит» справа — текстовые поля AvaloniaEdit с выделением, копированием,
 переносом строк и цветными метками; они часть прокручиваемой формы, карточки не растягиваются насильно.

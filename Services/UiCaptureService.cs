@@ -80,7 +80,7 @@ public sealed class UiCaptureService
 
         var width = Math.Max(1, (int)Math.Round(window.Bounds.Width));
         var height = Math.Max(1, (int)Math.Round(window.Bounds.Height));
-        var themeId = ThemeManager.Current.Id;
+        var themeId = KitTheme.Current.Id;
         var path = string.IsNullOrWhiteSpace(outPng)
             ? Path.Combine(Path.GetTempPath(), string.Format("sia-flasher-{0}-{1}-{2:yyyyMMdd-HHmmss-fff}.png", suffix, themeId, DateTime.Now))
             : Path.GetFullPath(outPng!);
@@ -150,7 +150,7 @@ public sealed class UiCaptureService
             }
         }
 
-        var palette = ThemeManager.Current;
+        var palette = KitTheme.Current;
         var result = new JsonObject
         {
             ["ok"] = true,

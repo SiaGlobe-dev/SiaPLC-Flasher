@@ -1,5 +1,6 @@
 /* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
 using System.Text.Json;
+using System.Text;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -9,6 +10,8 @@ using SiaFlasher.Models;
 using SiaFlasher.Services;
 using SiaFlasher.ViewModels;
 using SiaFlasher.Views;
+using SiaGlobe.UI.Kit;
+using SiaGlobe.UI.Kit.Composition;
 
 namespace SiaFlasher;
 
@@ -19,6 +22,8 @@ public partial class App : Application
 
     private MainViewModel? _vm;
     private MainWindow? _window;
+    private SiaUiRuntime? _runtime;
+    private FlasherProgramHost? _host;
     private UiPreviewServer? _preview;
     private TrayIcon? _tray;
     private TrayIcons? _trayIcons;
@@ -44,12 +49,33 @@ public partial class App : Application
             configService.Config.Language = Localization.Language;
             Logger.Info(Localization.F("app.log_start_fmt", Program.ProgramId, AppInfo.Version, AppInfo.BuildMode, AppContext.BaseDirectory));
 
-            var themesDir = Path.Combine(AppContext.BaseDirectory, "themes");
-            var themeCatalog = ThemeCatalog.Load(themesDir, Logger);
-            ThemeManager.Initialize(themeCatalog);
-            ThemeManager.Apply(ThemeManager.Resolve(configService.Config.Theme));
-
             var pipeName = ReadPipeName();
+            var asm = typeof(App).Assembly;
+            var manifestName = asm.GetManifestResourceNames().Single(n => n.EndsWith("ui.manifest.json", StringComparison.Ordinal));
+            string manifestJson;
+            using (var manifestStream = asm.GetManifestResourceStream(manifestName)!)
+            using (var manifestReader = new StreamReader(manifestStream, Encoding.UTF8))
+            {
+                manifestJson = manifestReader.ReadToEnd();
+            }
+
+            _host = new FlasherProgramHost { PipeName = pipeName };
+            _runtime = SiaUiBootstrap.Use(
+                SiaManifestLoader.Load(manifestJson),
+                _host,
+                Path.Combine(AppContext.BaseDirectory, "ui.json"),
+                Path.Combine(AppContext.BaseDirectory, "config.json"));
+            if (!string.IsNullOrWhiteSpace(configService.Config.Language))
+            {
+                _runtime.SetLanguage(configService.Config.Language);
+            }
+            if (!string.IsNullOrWhiteSpace(configService.Config.Theme))
+            {
+                _runtime.SetTheme(configService.Config.Theme);
+            }
+            _runtime.ApplyToApplication();
+            KitTheme.SyncFromRuntime();
+
             var pipeServer = new PipeServer(pipeName, Logger);
             var monitor = new SerialMonitor();
             var flash = new EsptoolFlashService(configService, Logger);
@@ -59,7 +85,8 @@ public partial class App : Application
             wifiStore.EnsureFolder();
 
             _vm = new MainViewModel(configService, wifiStore, discovery, monitor, flash, nvs, pipeServer, Logger);
-            _window = new MainWindow(_vm);
+            _host.UpdatesRequested = () => _vm.CheckUpdatesCommand.Execute(null);
+            _window = new MainWindow(_runtime, _vm);
 
             var clipboard = new WindowClipboardService();
             clipboard.Attach(_window);
@@ -86,7 +113,7 @@ public partial class App : Application
             desktop.Exit += (_, _) => ShutdownAll();
 
             CreateTray(_window);
-            ThemeManager.ThemeApplied += OnThemeApplied;
+            KitTheme.ThemeApplied += OnThemeApplied;
             Localization.LanguageChanged += UpdateTrayLocalization;
             if (!configService.Config.StartInTray)
             {
@@ -148,7 +175,7 @@ public partial class App : Application
             WindowIcon? icon = null;
             try
             {
-                icon = ThemeIconFactory.Create(ThemeManager.Current);
+                icon = ThemeIconFactory.Create(KitTheme.Current);
             }
             catch (Exception ex)
             {
@@ -253,26 +280,7 @@ public partial class App : Application
 
     private void ScheduleUpdaterCheck()
     {
-        try
-        {
-            var updater = Path.Combine(AppContext.BaseDirectory, "SiaUpdater.exe");
-            if (!File.Exists(updater))
-            {
-                return;
-            }
-
-            var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
-            timer.Tick += (_, _) =>
-            {
-                timer.Stop();
-                UpdateService.Start(silent: true, Logger);
-            };
-            timer.Start();
-        }
-        catch (Exception ex)
-        {
-            Logger?.Warn(Localization.F("app.log_update_fmt", ex.Message));
-        }
+        // Автопроверок при запуске нет: SiaSetup открывается только по кнопке человека.
     }
 
     private void ShutdownAll()
@@ -280,7 +288,7 @@ public partial class App : Application
         try
         {
             Localization.LanguageChanged -= UpdateTrayLocalization;
-            ThemeManager.ThemeApplied -= OnThemeApplied;
+            KitTheme.ThemeApplied -= OnThemeApplied;
             _tray?.Dispose();
             _tray = null;
             _trayOpenItem = null;

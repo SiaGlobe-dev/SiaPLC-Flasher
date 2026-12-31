@@ -197,7 +197,7 @@ public sealed class UiPreviewServer : IDisposable
                         break;
                 }
 
-                tcs.TrySetResult(new JsonObject { ["ok"] = true, ["action"] = action, ["theme"] = ThemeManager.Current.Id });
+        tcs.TrySetResult(new JsonObject { ["ok"] = true, ["action"] = action, ["theme"] = KitTheme.Current.Id });
             }
             catch (Exception ex)
             {
@@ -239,7 +239,7 @@ public sealed class UiPreviewServer : IDisposable
     private string InspectorHtml()
     {
         var buttons = new StringBuilder();
-        foreach (var theme in ThemeManager.Themes)
+        foreach (var theme in KitTheme.Themes)
         {
             buttons.Append("\n  <button data-theme=\"")
                 .Append(WebUtility.HtmlEncode(theme.Id))
@@ -248,7 +248,7 @@ public sealed class UiPreviewServer : IDisposable
                 .Append("</button>");
         }
 
-        var currentThemeJs = JsonSerializer.Serialize(ThemeManager.Current.Id);
+        var currentThemeJs = JsonSerializer.Serialize(KitTheme.Current.Id);
         var langCode = WebUtility.HtmlEncode(Localization.Language);
         var title = WebUtility.HtmlEncode(Localization.T("preview.title"));
         var flashDemo = WebUtility.HtmlEncode(Localization.T("preview.flash_demo"));

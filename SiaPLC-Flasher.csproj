@@ -13,9 +13,9 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Description>SiaPLC-Flasher — портативная прошивка готовых .bin в ESP32/ESP32-S3 без PlatformIO и Python, живой Serial-монитор с поиском IP платы и полевая подмена Wi-Fi через NVS (fbd-wifi).</Description>
     <FileDescription>SiaPLC-Flasher — прошивка ESP32/ESP32-S3, Serial-монитор и настройка Wi-Fi</FileDescription>
-    <Version>0.1.41</Version>
-    <FileVersion>0.1.41</FileVersion>
-    <AssemblyVersion>0.1.41</AssemblyVersion>
+    <Version>0.1.43</Version>
+    <FileVersion>0.1.43</FileVersion>
+    <AssemblyVersion>0.1.43</AssemblyVersion>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -42,11 +42,14 @@
     <!-- Текстовые поля журналов: редактор AvaloniaEdit, как в SiaEdit -->
     <PackageReference Include="Avalonia.AvaloniaEdit" Version="12.0.0" />
     <PackageReference Include="System.IO.Ports" Version="8.0.0" />
+    <ProjectReference Include="..\..\SiaKitsLab\Kits\SiaGlobe.UI.Kit\SiaGlobe.UI.Kit.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="Assets\flasher.defaults.json" />
     <EmbeddedResource Include="Assets\SiaPLC-Flasher.ico" />
+    <EmbeddedResource Include="ui.manifest.json" />
+    <Content Include="lang\*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update="config.json" CopyToOutputDirectory="Always" CopyToPublishDirectory="Always" />
   </ItemGroup>
 </Project>

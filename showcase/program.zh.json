@@ -31,7 +31,7 @@
     },
     {
       "title": "本地通道与四套主题",
-      "text": "生态系统中的其他程序可通过命名管道 \\\\.\\pipe\\sia.flasher 控制本工具，不开放任何 IP 端口，支持 ping、state、load_and_flash、set_wifi、format_board、restart_board、capture_ui 与 set_theme。界面基于原生 Avalonia 12，不使用 WebView2，可在亮色友好的 LUMA-1、暗色战术控制台 VECTRA-9、明亮课堂展示 KIBER-7 与深蓝工程主题 QUBIT-11 之间切换。"
+      "text": "生态系统中的其他程序可通过命名管道 \\\\.\\pipe\\sia.flasher 控制本工具，不开放任何 IP 端口，支持 ping、state、load_and_flash、set_wifi、format_board、restart_board、capture_ui 与 set_theme。界面基于原生 Avalonia 12，不使用 WebView2，由 SiaGlobe.UI.Kit 构建，可在亮色友好的 LUMA-1、暗色战术控制台 VECTRA-9、明亮课堂展示 KIBER-7 与深蓝工程主题 QUBIT-11 之间切换。"
     }
   ],
   "features": [
@@ -70,6 +70,10 @@
     {
       "title": "便携与零硬编码",
       "text": "附带 esptool.exe；运行设置与板卡配置保存在 flasher.config.json，Wi-Fi 保存在程序旁的 _private/Network.private.json；名称与版本直接读取自 EXE。"
+    },
+    {
+      "title": "SiaGlobe.UI.Kit 外壳与 SiaSetup 安装程序",
+      "text": "标题栏、四套主题、字体大小与缩放、非模态设置和页脚均来自 SiaGlobe.UI.Kit。更新图标会打开父级安装目录中的命名安装程序 SiaSetup-SiaPLC.exe；不会自动检查或下载任何内容。"
     }
   ],
   "themes": [
@@ -97,5 +101,7 @@
       "preview": "preview-kiber-7.webp",
       "screen": "screen-kiber-7.png"
     }
-  ]
+  ],
+  "repo": "https://github.com/SiaGlobe-dev/SiaPLC-Flasher",
+  "releases_url": "https://github.com/SiaGlobe-dev/SiaPLC-Flasher/releases"
 }

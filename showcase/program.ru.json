@@ -31,7 +31,7 @@
     },
     {
       "title": "Локальный канал и четыре темы",
-      "text": "Управление из других программ экосистемы идёт через именованный канал \\\\.\\pipe\\sia.flasher без открытия IP-портов: ping, state, load_and_flash, set_wifi, format_board, restart_board, capture_ui, set_theme. Интерфейс полностью нативный Avalonia 12 без WebView2 и оформлен в четырёх переключаемых темах: светлая LUMA-1, тёмная тактическая VECTRA-9, яркий учебный KIBER-7 и инженерная тёмно-синяя QUBIT-11."
+      "text": "Управление из других программ экосистемы идёт через именованный канал \\\\.\\pipe\\sia.flasher без открытия IP-портов: ping, state, load_and_flash, set_wifi, format_board, restart_board, capture_ui, set_theme. Интерфейс полностью нативный Avalonia 12 без WebView2, собран на SiaGlobe.UI.Kit и оформлен в четырёх переключаемых темах: светлая LUMA-1, тёмная тактическая VECTRA-9, яркий учебный KIBER-7 и инженерная тёмно-синяя QUBIT-11."
     }
   ],
   "features": [
@@ -70,6 +70,10 @@
     {
       "title": "Портативность и ноль хардкода",
       "text": "esptool.exe в комплекте; рабочие настройки и профили плат — в flasher.config.json, Wi-Fi — в _private/Network.private.json рядом с программой; идентичность и версия читаются из EXE."
+    },
+    {
+      "title": "Оболочка SiaGlobe.UI.Kit и установщик SiaSetup",
+      "text": "Шапка, четыре темы, размер шрифта и масштаб, немодальные настройки и подвал приходят из SiaGlobe.UI.Kit. Иконка обновления открывает именной SiaSetup-SiaPLC.exe из родительской папки; автоматических проверок и загрузок нет."
     }
   ],
   "themes": [
@@ -97,5 +101,7 @@
       "preview": "preview-kiber-7.webp",
       "screen": "screen-kiber-7.png"
     }
-  ]
+  ],
+  "repo": "https://github.com/SiaGlobe-dev/SiaPLC-Flasher",
+  "releases_url": "https://github.com/SiaGlobe-dev/SiaPLC-Flasher/releases"
 }

@@ -5,7 +5,7 @@
              RequestedThemeVariant="Light">
   <Application.Styles>
     <FluentTheme />
-    <!-- Тема редактора AvaloniaEdit: без неё текстовое поле пустое -->
+    <StyleInclude Source="avares://SiaGlobe.UI.Kit/Assets/SiaControls.axaml" />
     <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml"/>
   </Application.Styles>
 </Application>

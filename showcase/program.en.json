@@ -31,7 +31,7 @@
     },
     {
       "title": "Local channel and four themes",
-      "text": "Other ecosystem programs control the tool over the named pipe \\\\.\\pipe\\sia.flasher without opening any IP ports: ping, state, load_and_flash, set_wifi, format_board, restart_board, capture_ui, set_theme. The interface is native Avalonia 12 with no WebView2, available in four switchable themes: light LUMA-1, dark tactical VECTRA-9, bright classroom KIBER-7 and the dark blue engineering QUBIT-11."
+      "text": "Other ecosystem programs control the tool over the named pipe \\\\.\\pipe\\sia.flasher without opening any IP ports: ping, state, load_and_flash, set_wifi, format_board, restart_board, capture_ui, set_theme. The interface is native Avalonia 12 with no WebView2, built on SiaGlobe.UI.Kit and available in four switchable themes: light LUMA-1, dark tactical VECTRA-9, bright classroom KIBER-7 and the dark blue engineering QUBIT-11."
     }
   ],
   "features": [
@@ -70,6 +70,10 @@
     {
       "title": "Portable and no hardcoded values",
       "text": "Bundled esptool.exe; runtime settings and board profiles live in flasher.config.json, Wi-Fi lives in _private/Network.private.json next to the EXE; identity and version come from the EXE itself."
+    },
+    {
+      "title": "SiaGlobe.UI.Kit shell and SiaSetup installer",
+      "text": "The header, four themes, font size and zoom, non-modal settings and footer come from SiaGlobe.UI.Kit. The update icon opens the named SiaSetup-SiaPLC.exe from the parent installation folder; nothing is checked or downloaded automatically."
     }
   ],
   "themes": [
@@ -97,5 +101,7 @@
       "preview": "preview-kiber-7.webp",
       "screen": "screen-kiber-7.png"
     }
-  ]
+  ],
+  "repo": "https://github.com/SiaGlobe-dev/SiaPLC-Flasher",
+  "releases_url": "https://github.com/SiaGlobe-dev/SiaPLC-Flasher/releases"
 }

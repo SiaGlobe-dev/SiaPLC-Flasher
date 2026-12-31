@@ -41,7 +41,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private IFileDialogService? _dialogs;
     private IWindowService? _windows;
 
-    private ThemePalette _theme = ThemeManager.Current;
+    private ThemePalette _theme = KitTheme.Current;
     private BoardProfile? _selectedBoard;
     private SerialPortInfo? _selectedPort;
     private int _selectedFlashBaud;
@@ -158,7 +158,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         SaveWifiProfileCommand = new RelayCommand(SaveWifiProfile);
         DeleteWifiProfileCommand = new RelayCommand(DeleteWifiProfile, () => SelectedWifiProfile is not null);
         WriteWifiCommand = new AsyncRelayCommand(() => StartWifiOperation(), () => !_flashing && SelectedPort is not null);
-        foreach (var palette in ThemeManager.Themes)
+        foreach (var palette in KitTheme.Themes)
         {
             ThemeOptions.Add(new ThemeOptionViewModel(palette, id => ApplyTheme(id, persist: true)));
         }
@@ -245,14 +245,14 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public bool IsHudTheme => _theme.IsHud;
     public string ThemeDisplayName => _theme.DisplayName;
-    public string HeaderSubtitle => ThemeText("theme.header_subtitle", l => l.HeaderSubtitle);
+    public string HeaderSubtitle => Localization.T("theme.header_subtitle");
     public string ProgressBarFont => _theme.Monospace;
-    public string ProgressCardCaption => ThemeText("theme.progress_caption", l => l.ProgressCaption);
-    public string IpCardCaption => ThemeText("theme.ip_caption", l => l.IpCaption);
-    public string WifiCardCaption => ThemeText("theme.wifi_caption", l => l.WifiCaption);
-    public string LogCardTitle => ThemeText("theme.log_title", l => l.LogTitle);
-    public string SerialCardCaption => ThemeText("theme.serial_caption", l => l.SerialCaption);
-    public string HideIpTooltip => ThemeText("theme.hide_ip_tooltip", l => l.HideIpTooltip);
+    public string ProgressCardCaption => Localization.T("theme.progress_caption");
+    public string IpCardCaption => Localization.T("theme.ip_caption");
+    public string WifiCardCaption => Localization.T("theme.wifi_caption");
+    public string LogCardTitle => Localization.T("theme.log_title");
+    public string SerialCardCaption => Localization.T("theme.serial_caption");
+    public string HideIpTooltip => Localization.T("theme.hide_ip_tooltip");
     public string FooterBrand => Localization.T("footer.brand");
     public string FooterSiteLabel => Localization.T("footer.site_label");
     public string FooterSiteUrl => Localization.T("footer.site_url");
@@ -357,20 +357,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    private ThemeLabels CurrentThemeLabels => _theme.GetLabels(Localization.Language);
-
-    private string ThemeText(string key, Func<ThemeLabels, string> pick)
-    {
-        var value = pick(CurrentThemeLabels);
-        return string.IsNullOrWhiteSpace(value) ? key : value;
-    }
-
     public void ApplyTheme(string themeId, bool persist)
     {
-        var resolved = ThemeManager.Resolve(themeId);
+        var resolved = KitTheme.Resolve(themeId);
         var changed = !string.Equals(_config.Config.Theme, resolved.Id, StringComparison.OrdinalIgnoreCase);
         _theme = resolved;
-        ThemeManager.Apply(_theme);
+        KitTheme.Apply(_theme);
         _config.Config.Theme = _theme.Id;
         if (persist || changed)
         {
@@ -898,9 +890,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    public string HideIpLabel => HideIp
-        ? ThemeText("theme.hide_ip_on", l => l.HideIpOn)
-        : ThemeText("theme.hide_ip_off", l => l.HideIpOff);
+    public string HideIpLabel => Localization.T(HideIp ? "theme.hide_ip_on" : "theme.hide_ip_off");
 
     private string DisplaySsid(string? ssid) => HideIp ? BoardLogParser.MaskSsid(ssid) : (ssid ?? "").Trim();
 
@@ -2958,7 +2948,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             ["update"] = new JsonObject
             {
                 ["status"] = UpdateStatusText,
-                ["updater"] = Path.Combine(AppContext.BaseDirectory, "SiaUpdater.exe"),
+                ["updater"] = UpdateService.SetupPath,
             },
             ["hide_ip_tooltip"] = HideIpTooltip,
             ["footer"] = new JsonObject

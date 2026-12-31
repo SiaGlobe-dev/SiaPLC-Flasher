@@ -3,43 +3,37 @@ using System.Diagnostics;
 
 namespace SiaFlasher.Services;
 
-/// <summary>Launches the ecosystem SiaUpdater.exe next to the program; never downloads archives itself.</summary>
+/// <summary>Открывает SiaSetup-SiaPLC.exe из папки основного комплекта SiaPLC.</summary>
 public static class UpdateService
 {
+    public const string SetupFileName = "SiaSetup-SiaPLC.exe";
+    public static string InstallDirectory
+    {
+        get
+        {
+            var appDir = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
+            return Directory.GetParent(appDir)?.FullName ?? appDir;
+        }
+    }
+    public static string SetupPath => Path.Combine(InstallDirectory, SetupFileName);
+
     public static bool Start(bool silent, IAppLogger? log = null)
     {
+        _ = silent;
         try
         {
-            var dir = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
-            var updater = Path.Combine(dir, "SiaUpdater.exe");
-            if (!File.Exists(updater))
+            var setup = SetupPath;
+            if (!File.Exists(setup))
             {
                 log?.Warn(Localization.T("update.log_missing"));
                 return false;
             }
-
-            var exePath = Environment.ProcessPath ?? Path.Combine(dir, "SiaPLC-Flasher.exe");
-            var psi = new ProcessStartInfo
+            Process.Start(new ProcessStartInfo(setup)
             {
-                FileName = updater,
-                WorkingDirectory = dir,
-                UseShellExecute = false,
-                CreateNoWindow = true,
-            };
-            foreach (var arg in new[]
-                     {
-                         "--check", "--id", Program.ProgramId, "--dir", dir,
-                         "--exe", exePath, "--pid", Environment.ProcessId.ToString(),
-                         "--version", AppInfo.Version, "--mode", AppInfo.BuildMode,
-                         "--name", "SiaPLC-Flasher", "--kill", "SiaPLC-Flasher.exe",
-                         "--log", silent ? "--auto" : "--show",
-                     })
-            {
-                psi.ArgumentList.Add(arg);
-            }
-
-            log?.Info(Localization.T(silent ? "app.log_update_check" : "update.log_manual_start"));
-            Process.Start(psi);
+                WorkingDirectory = InstallDirectory,
+                UseShellExecute = true,
+            });
+            log?.Info(Localization.T("update.log_manual_start"));
             return true;
         }
         catch (Exception ex)
