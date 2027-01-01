@@ -8,6 +8,7 @@ using System.Text.Json.Nodes;
 using Avalonia.Threading;
 using SiaFlasher.Models;
 using SiaFlasher.Services;
+using SiaGlobe.UI.Kit.Updates;
 
 namespace SiaFlasher.ViewModels;
 
@@ -85,6 +86,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private int _pipeCommandCount;
     private int _pipeConnections;
     private string _updateStatusKey = "update.status_ready";
+    private string? _updateStatusRaw;
 
     private bool _flashing;
     private bool _monitorDesired;
@@ -270,7 +272,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public string CurrentLanguage => Localization.Language;
     public string CurrentLanguageName => Localization.LanguageName;
 
-    public string UpdateStatusText => Localization.T(_updateStatusKey);
+    public string UpdateStatusText => _updateStatusRaw ?? Localization.T(_updateStatusKey);
+
+    /// <summary>Неудачный запуск именного установщика: окно показывает отдельное предупреждение Kit.</summary>
+    public event Action<SiaSetupLaunchResult>? UpdateLaunchIssue;
 
     public string AboutProgramName => "SiaPLC-Flasher";
     public string AboutVersionText => Localization.F("about.version_fmt", AppVersion);
@@ -534,8 +539,17 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     private void CheckUpdates()
     {
-        var started = UpdateService.Start(silent: false, _log);
-        _updateStatusKey = started ? "update.status_started" : "update.status_missing";
+        SiaSetupLaunchResult launch = UpdateService.Start(silent: false, _log);
+        if (launch.Started)
+        {
+            _updateStatusRaw = null;
+            _updateStatusKey = "update.status_started";
+        }
+        else
+        {
+            _updateStatusRaw = SiaGlobe.UI.Kit.Windows.SiaUpdateNoticeWindow.Message(Localization.Language, launch);
+            UpdateLaunchIssue?.Invoke(launch);
+        }
         OnPropertyChanged(nameof(UpdateStatusText));
     }
 

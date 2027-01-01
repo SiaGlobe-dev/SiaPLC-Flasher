@@ -107,6 +107,7 @@ public sealed class MainWindow : SiaShellWindow
         vm.SerialLines.CollectionChanged += OnSerialLinesChanged;
         vm.AppLog.CollectionChanged += OnAppLogChanged;
         vm.PropertyChanged += OnViewModelPropertyChanged;
+        vm.UpdateLaunchIssue += OnUpdateLaunchIssue;
         KitTheme.ThemeApplied += OnThemeApplied;
         SyncPrivacyFromRuntime();
 
@@ -137,6 +138,13 @@ public sealed class MainWindow : SiaShellWindow
     private void ResetBodyScroll()
     {
         if (_bodyScroll is not null) _bodyScroll.Offset = new Vector(0, 0);
+    }
+
+    private void OnUpdateLaunchIssue(SiaGlobe.UI.Kit.Updates.SiaSetupLaunchResult launch)
+    {
+        void Show() => _ = SiaUpdateNoticeWindow.ShowAsync(this, Runtime, launch);
+        if (Dispatcher.UIThread.CheckAccess()) Show();
+        else Dispatcher.UIThread.Post(Show);
     }
 
     /// <summary>
@@ -505,6 +513,7 @@ public sealed class MainWindow : SiaShellWindow
         _vm.SerialLines.CollectionChanged -= OnSerialLinesChanged;
         _vm.AppLog.CollectionChanged -= OnAppLogChanged;
         _vm.PropertyChanged -= OnViewModelPropertyChanged;
+        _vm.UpdateLaunchIssue -= OnUpdateLaunchIssue;
         KitTheme.ThemeApplied -= OnThemeApplied;
         _vm.PersistNow();
     }
