@@ -73,7 +73,7 @@
     },
     {
       "title": "SiaGlobe.UI.Kit 外壳与 SiaSetup 安装程序",
-      "text": "标题栏、四套主题、字体大小与缩放、非模态设置和页脚均来自 SiaGlobe.UI.Kit。更新图标会打开父级安装目录中的命名安装程序 SiaSetup-SiaPLC.exe；不会自动检查或下载任何内容。"
+      "text": "标题栏、四套主题、字体大小与缩放、非模态设置和页脚均来自 SiaGlobe.UI.Kit。更新图标会打开父级安装目录中的通用安装程序 SiaSetup.exe；不会自动检查或下载任何内容。"
     }
   ],
   "themes": [

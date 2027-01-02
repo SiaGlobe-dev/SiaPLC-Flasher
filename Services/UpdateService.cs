@@ -3,10 +3,10 @@ using SiaGlobe.UI.Kit.Updates;
 
 namespace SiaFlasher.Services;
 
-/// <summary>Открывает именной SiaSetup-Core-SiaPLC-Applications.exe из родительской папки комплекта SiaPLC.</summary>
+/// <summary>Открывает универсальный SiaSetup.exe из родительской папки комплекта SiaPLC.</summary>
 public static class UpdateService
 {
-    public const string SetupFileName = "SiaSetup-Core-SiaPLC-Applications.exe";
+    public const string SetupFileName = "SiaSetup.exe";
     public static string InstallDirectory
     {
         get

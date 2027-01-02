@@ -30,7 +30,7 @@ of SiaPLC-FBD-Mini.
 
 Switch themes right in the window header: **LUMA-1** / **VECTRA-9** / **KIBER-7** / **QUBIT-11**. The choice is saved in
 the Kit `ui.json` state. The same header has a compact **RU / EN / ZH** language selector and an update icon
-that opens the named **SiaSetup-Core-SiaPLC-Applications.exe** from the parent installation folder. If the
+that opens the universal **SiaSetup.exe** from the parent installation folder. If the
 installer is missing, fails to start or UAC is cancelled, a separate localized Kit window shows the full
 expected path; the result is also shown in a visible notice at the top of the window. No update is started automatically.
 
@@ -85,7 +85,7 @@ expected path; the result is also shown in a visible notice at the top of the wi
 - **SiaGlobe.UI.Kit shell and JSON localization** — the four themes, typography, settings and footer come from
   `SiaGlobe.UI.Kit`; `lang/ru.json`, `lang/en.json`, `lang/zh.json` hold all interface strings. Switching the language
   updates the header, captions, logs and status lines immediately.
-- **SiaSetup update path** — the update icon in the header opens `SiaSetup-Core-SiaPLC-Applications.exe` from the
+- **SiaSetup update path** — the update icon in the header opens `SiaSetup.exe` from the
   parent folder of the installed program. A missing installer, launch error or cancelled UAC prompt opens a separate
   localized Kit warning with the full expected path; the result is also shown in the visible status notice at the top
   of the window. Nothing is downloaded or installed automatically, and no other file is substituted for the installer.
@@ -175,7 +175,7 @@ SiaPLC-Flasher/
 Serial-монитор с подсветкой сообщений SiaPLC и автоматическим поиском IP платы, а также записывает Wi-Fi
 в NVS-раздел `fbd-wifi` без пересборки прошивки. Четыре фирменные темы `SiaGlobe.UI.Kit` переключаются в шапке:
 **LUMA-1**, **VECTRA-9**, **KIBER-7** и **QUBIT-11**. Рядом в шапке — компактный
-переключатель языков **RU / EN / ZH** и иконка проверки обновлений, открывающая именной `SiaSetup-Core-SiaPLC-Applications.exe`. Шестерёнка открывает
+переключатель языков **RU / EN / ZH** и иконка проверки обновлений, открывающая универсальный `SiaSetup.exe`. Шестерёнка открывает
 штатное немодальное окно настроек Kit: отображение (размер шрифта и масштаб с мгновенным применением),
 ярлык и трей, сведения о программе с назначением SiaPLC-Flasher, версией из exe и кликабельными ссылками.
 При отсутствии установщика, ошибке запуска или отмене UAC появляется отдельное локализованное окно Kit с полным ожидаемым путём; краткий результат также виден в строке вверху окна. Все подписи

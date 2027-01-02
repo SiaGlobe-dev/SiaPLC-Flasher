@@ -73,7 +73,7 @@
     },
     {
       "title": "SiaGlobe.UI.Kit shell and SiaSetup installer",
-      "text": "The header, four themes, font size and zoom, non-modal settings and footer come from SiaGlobe.UI.Kit. The update icon opens the named SiaSetup-SiaPLC.exe from the parent installation folder; nothing is checked or downloaded automatically."
+      "text": "The header, four themes, font size and zoom, non-modal settings and footer come from SiaGlobe.UI.Kit. The update icon opens the universal SiaSetup.exe from the parent installation folder; nothing is checked or downloaded automatically."
     }
   ],
   "themes": [

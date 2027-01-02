@@ -274,7 +274,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public string UpdateStatusText => _updateStatusRaw ?? Localization.T(_updateStatusKey);
 
-    /// <summary>Неудачный запуск именного установщика: окно показывает отдельное предупреждение Kit.</summary>
+    /// <summary>Неудачный запуск универсального установщика: окно показывает отдельное предупреждение Kit.</summary>
     public event Action<SiaSetupLaunchResult>? UpdateLaunchIssue;
 
     public string AboutProgramName => "SiaPLC-Flasher";
